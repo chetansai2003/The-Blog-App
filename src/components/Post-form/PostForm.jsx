@@ -19,7 +19,13 @@ export default function PostForm({ post }) {
     const userData = useSelector((state) => state.auth.userData);
 
     const submit = async (data) => {
+        if (!userData?.$id) {
+            console.error("User not authenticated");
+            return;
+        }
+
         if (post) {
+        
             const file = data.image[0] ? await appwriteService.uploadFile(data.image[0]) : null;
 
             if (file) {
@@ -28,6 +34,7 @@ export default function PostForm({ post }) {
 
             const dbPost = await appwriteService.updatePost(post.$id, {
                 ...data,
+                
                 featuredImage: file ? file.$id : undefined,
             });
 
